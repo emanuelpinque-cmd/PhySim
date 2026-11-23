@@ -26,7 +26,7 @@ public class TriggerProcess extends SimProcess {
             try {
                 t.check(s, contacts);
             } catch (RuntimeException e) {
-                System.err.println("trigger \"" + t.name + "\" fallo, se desactiva:");
+                System.err.println("trigger \"" + t.name + "\" failed, it is turned off:");
                 e.printStackTrace();
                 t.enabled = false;
             }

@@ -198,8 +198,8 @@ public class PhySimGpuCanvas extends CanvasRunner {
 
     public String hud() {
         GpuScene.Frame f = s.frame;
-        String phase = s.settleSteps == 0 ? "" : !s.launched ? "asentando planetas..." : "impacto";
-        return String.format("%s   t = %.1f   particulas = %,d   %.2f ms/paso   %s   (rueda: zoom)",
+        String phase = s.settleSteps == 0 ? "" : !s.launched ? "settling planets..." : "impact";
+        return String.format("%s   t = %.1f   particles = %,d   %.2f ms/step   %s   (wheel: zoom)",
                 title, f == null ? 0 : f.time(), s.n, s.runner == null ? 0 : s.runner.msPerStep, phase);
     }
 

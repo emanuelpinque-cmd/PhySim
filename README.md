@@ -597,7 +597,7 @@ video with sound (`demos/moto_cpu.mp4`).
 | `GpuRunner` | Same idea on the GPU: each task is a compute shader, recorded into a Vulkan command buffer with a barrier after each one. |
 
 ```java
-Scene s = Planets.tierraTheia(45, 0.6f, 25, 1.6f);
+Scene s = Planets.earthTheia(45, 0.6f, 25, 1.6f);
 MainRunner runner = new ParallelRunner(s, 0);   // or new MainRunner(s, 0)
 new PhySimCanvas(s, 16).start();            // a graphics engine: its own thread, reads only
 new Thread(runner).start();
@@ -806,8 +806,8 @@ stars don't collide, the collision pass is skipped).
 
 ## The Earth + Theia scene
 
-`Planets.tierraTheia(R, theiaFrac, angleDeg, vFactor)` (CPU) and
-`GpuPlanets.tierraTheia(...)` (GPU) build the same experiment:
+`Planets.earthTheia(R, theiaFrac, angleDeg, vFactor)` (CPU) and
+`GpuPlanets.earthTheia(...)` (GPU) build the same experiment:
 
 - **Differentiated planets**: a disc with an iron core (`coreFrac` of the radius,
   denser) and a mantle with a color gradient. `theiaFrac` is Theia's area relative to
@@ -835,9 +835,9 @@ The GPU version adds what makes it look more realistic at 100k+ particles:
 Things to try in `Main.java`:
 
 ```java
-GpuPlanets.tierraTheia(250, 0.6f, 25, 1.6f);   // default: grazing hit-and-run
-GpuPlanets.tierraTheia(250, 0.3f, 45, 1.0f);   // small Theia, classic 45° impact
-GpuPlanets.tierraTheia(280, 0.9f, 40, 1.3f);   // twin planets
+GpuPlanets.earthTheia(250, 0.6f, 25, 1.6f);   // default: grazing hit-and-run
+GpuPlanets.earthTheia(250, 0.3f, 45, 1.0f);   // small Theia, classic 45° impact
+GpuPlanets.earthTheia(280, 0.9f, 40, 1.3f);   // twin planets
 ```
 
 ## Performance

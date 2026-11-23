@@ -4,19 +4,19 @@ import Sim.Scene;
 import Sim.Rgb;
 import java.util.ArrayList;
 
-// Two-planet collision: proto-Earth + Theia (like TierraTheia in the director).
+// Two-planet collision: proto-Earth + Theia (like EarthTheia in the director).
 // Main's scene: a big Theia (60% of the area) comes in grazing at 1.6x the
 // escape velocity -> tears the mantle, throws debris and a moon forms.
 public class Planets {
 
     // angleDeg: impact angle (0 = head-on)
     // vFactor: impact speed in multiples of escape velocity
-    public static Scene tierraTheia(float R, float theiaFrac, float angleDeg, float vFactor) {
-        return tierraTheia(R, theiaFrac, angleDeg, vFactor, 0.4f, 0.15f);
+    public static Scene earthTheia(float R, float theiaFrac, float angleDeg, float vFactor) {
+        return earthTheia(R, theiaFrac, angleDeg, vFactor, 0.4f, 0.15f);
     }
 
     // cNormal / cTangent: damping; lower = more elastic impact, more debris
-    public static Scene tierraTheia(float R, float theiaFrac, float angleDeg, float vFactor,
+    public static Scene earthTheia(float R, float theiaFrac, float angleDeg, float vFactor,
                                     float cNormal, float cTangent) {
         Scene s = new Scene();
         s.setGravity(0.0f);

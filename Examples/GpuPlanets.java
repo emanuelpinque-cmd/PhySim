@@ -18,13 +18,13 @@ public class GpuPlanets {
 
     // R: Earth radius (in particle radii); theiaFrac: Theia area / Earth area
     // angleDeg: impact angle (0 = head-on); vFactor: speed in multiples of escape velocity
-    public static GpuScene tierraTheia(float R, float theiaFrac, float angleDeg, float vFactor) {
-        return tierraTheia(R, theiaFrac, angleDeg, vFactor, 0.7f);
+    public static GpuScene earthTheia(float R, float theiaFrac, float angleDeg, float vFactor) {
+        return earthTheia(R, theiaFrac, angleDeg, vFactor, 0.7f);
     }
 
     // spin: Earth's spin as a fraction of the speed at which it would fly apart
     // (the young Earth spun fast: days of a few hours), in the same sense as the impact
-    public static GpuScene tierraTheia(float R, float theiaFrac, float angleDeg, float vFactor, float spin) {
+    public static GpuScene earthTheia(float R, float theiaFrac, float angleDeg, float vFactor, float spin) {
         GpuScene s = new GpuScene();
         // same relations as the CPU scene, scaled to the size:
         // smaller G so the pressure at the center doesn't crush the particles,

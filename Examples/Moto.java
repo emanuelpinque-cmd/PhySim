@@ -373,7 +373,7 @@ public class Moto {
                 g.drawString(m.hud(), 14, 26);
                 g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
                 g.setColor(new Color(160, 165, 185));
-                g.drawString("acelerar W/↑/espacio · embrague C/shift · cambios E sube, Q baja, 0-4 (0 = N) · freno del. S/↓ · tras. A/← · arranque R", 14, 48);
+                g.drawString("throttle W/↑/space · clutch C/shift · gears E up, Q down, 0-4 (0 = N) · front brake S/↓ · rear A/← · starter R", 14, 48);
             }
         };
         panel.setFocusable(true);
@@ -429,12 +429,12 @@ public class Moto {
 
     public String hud() {
         double rpm = engine.crank.getOmega() * 60 / (2 * Math.PI);
-        return String.format("%.0f km/h · motor %s · batería %.0f%%%s · marcha %s%s · embrague %s · acelerador %s%s · %.0f m",
-                chassis.getVX() * 3.6, Math.abs(rpm) < 8 ? "CALADO (R)" : String.format("%.0f rpm", rpm),
-                engine.battery, engine.starterOn ? " (arranque)" : "",
-                gearIndex == 0 ? "N" : String.valueOf(gearIndex), shifting ? " (cambiando)" : "",
-                clutch < 0.05 ? "suelto" : clutch < 0.99 ? "patinando" : "puesto",
-                engine.scene.input("throttle", 0) > 0.5f ? "ABIERTO" : "cerrado", braking() ? " · FRENANDO" : "",
+        return String.format("%.0f km/h · engine %s · battery %.0f%%%s · gear %s%s · clutch %s · throttle %s%s · %.0f m",
+                chassis.getVX() * 3.6, Math.abs(rpm) < 8 ? "STALLED (R)" : String.format("%.0f rpm", rpm),
+                engine.battery, engine.starterOn ? " (starter)" : "",
+                gearIndex == 0 ? "N" : String.valueOf(gearIndex), shifting ? " (shifting)" : "",
+                clutch < 0.05 ? "out" : clutch < 0.99 ? "slipping" : "in",
+                engine.scene.input("throttle", 0) > 0.5f ? "OPEN" : "closed", braking() ? " · BRAKING" : "",
                 chassis.getX());
     }
 

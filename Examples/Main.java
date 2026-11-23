@@ -70,7 +70,7 @@ public class Main {
             s = Shapes.demo();
             runner = new MainRunner(s, 1);
         } else if (scene == 2) {
-            s = Planets.tierraTheia(45.0f, 0.6f, 25.0f, 1.6f);
+            s = Planets.earthTheia(45.0f, 0.6f, 25.0f, 1.6f);
             runner = new ParallelRunner(s, 1);
         } else {
             s = new Scene();
@@ -96,7 +96,7 @@ public class Main {
         GpuScene s = g.scene;
         GpuRunner runner = new GpuRunner(s, Path.of("shaders"));
         g.startVelocities(runner);          // speeds from the measured gravity: galaxies in equilibrium
-        System.out.printf("%s: %,d particulas%n", runner.vk.deviceName, s.n);
+        System.out.printf("%s: %,d particles%n", runner.vk.deviceName, s.n);
 
         PhySimGpuCanvas canvas = new PhySimGpuCanvas(s, 16);
         canvas.scale = 1400.0f / 4200.0f;      // both galaxies in view (wheel: zoom)
@@ -113,9 +113,9 @@ public class Main {
     // radius: Earth radius in particle radii (250 -> ~90,000 particles)
     static void runGpu(float radius) {
         // fast-spinning young Earth hit almost head-on by a small, fast Theia (Cuk & Stewart 2012)
-        GpuScene s = GpuPlanets.tierraTheia(radius, 0.1f, 30.0f, 1.0f, 2.0f);
+        GpuScene s = GpuPlanets.earthTheia(radius, 0.1f, 30.0f, 1.0f, 2.0f);
         GpuRunner runner = new GpuRunner(s, Path.of("shaders"));
-        System.out.printf("%s: %,d particulas%n", runner.vk.deviceName, s.n);
+        System.out.printf("%s: %,d particles%n", runner.vk.deviceName, s.n);
 
         PhySimGpuCanvas canvas = new PhySimGpuCanvas(s, 16);
         canvas.scale = 1400.0f / (5.5f * radius);   // ~5.5 radii visible across the window

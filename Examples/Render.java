@@ -29,12 +29,12 @@ public class Render {
         // GPU: Earth + Theia like Cuk & Stewart (2012): fast-spinning Earth, small fast
         // Theia almost head-on; hot cores; colors show temperature only
         gpu("theia_gpu", "GPU  ·  spinning Earth + Theia  ·  color = temperature  ·  15°  ·  2 v_esc",
-                GpuPlanets.tierraTheia(400, 0.15f, 15, 2.0f, 0.7f), 400, 2800, 34000, 100, true);
+                GpuPlanets.earthTheia(400, 0.15f, 15, 2.0f, 0.7f), 400, 2800, 34000, 100, true);
         // GPU: two almost equal planets, ~135k particles, 40 degrees
         gpu("twins_gpu", "GPU  ·  twin planets  ·  40°  ·  1.3 v_esc",
-                GpuPlanets.tierraTheia(280, 0.9f, 40, 1.3f), 280, 2800, 25000, 70, false);
+                GpuPlanets.earthTheia(280, 0.9f, 40, 1.3f), 280, 2800, 25000, 70, false);
         // CPU: same Earth + Theia scene with ParallelRunner, ~3k objects
-        Scene theia = Planets.tierraTheia(45.0f, 0.6f, 25.0f, 1.6f);
+        Scene theia = Planets.earthTheia(45.0f, 0.6f, 25.0f, 1.6f);
         cpu("theia_cpu", "CPU  ·  ParallelRunner  ·  Earth + Theia", theia, new ParallelRunner(theia, 0), 2.3f, 4200, 16, 70);
         // CPU: polygons and circles falling into a box with ramps
         Scene shapes = Shapes.demo();

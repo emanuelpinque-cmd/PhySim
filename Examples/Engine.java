@@ -91,7 +91,7 @@ public class Engine {
 
     public String stroke() {
         double p = phase();
-        return p < Math.PI ? "admision" : p < 2 * Math.PI ? "compresion" : p < 3 * Math.PI ? "explosion" : "escape";
+        return p < Math.PI ? "intake" : p < 2 * Math.PI ? "compression" : p < 3 * Math.PI ? "power" : "exhaust";
     }
 
     public Engine() {

@@ -44,22 +44,22 @@ public class Bench {
     static void compare(String title, SceneMaker maker, int steps) {
         int cores = Runtime.getRuntime().availableProcessors();
         Scene seq = maker.make();
-        System.out.printf("== %s: %d objetos, %d pasos, %d hilos%n", title, seq.objects.size(), steps, cores);
+        System.out.printf("== %s: %d objects, %d steps, %d threads%n", title, seq.objects.size(), steps, cores);
 
         double tSeq = measure(new MainRunner(seq, 0), steps);
-        System.out.printf("  %-24s %8.2f ms/paso%n", "secuencial", tSeq);
+        System.out.printf("  %-24s %8.2f ms/step%n", "sequential", tSeq);
 
         Scene p = maker.make();
         ParallelRunner pr = new ParallelRunner(p, 0, Executors.newFixedThreadPool(cores), 0);
         double tPar = measure(pr, steps);
         pr.shutdown();
-        System.out.printf("  %-24s %8.2f ms/paso  x%.2f  %s%n", "pool fijo", tPar, tSeq / tPar, same(seq, p));
+        System.out.printf("  %-24s %8.2f ms/step  x%.2f  %s%n", "fixed pool", tPar, tSeq / tPar, same(seq, p));
 
         Scene v = maker.make();
         ParallelRunner vr = new ParallelRunner(v, 0, Executors.newVirtualThreadPerTaskExecutor(), 0);
         double tVir = measure(vr, steps);
         vr.shutdown();
-        System.out.printf("  %-24s %8.2f ms/paso  x%.2f  %s%n", "virtual threads", tVir, tSeq / tVir, same(seq, v));
+        System.out.printf("  %-24s %8.2f ms/step  x%.2f  %s%n", "virtual threads", tVir, tSeq / tVir, same(seq, v));
 
         perTask(maker.make(), steps);
         System.out.println();
@@ -83,22 +83,22 @@ public class Bench {
                 if (i >= WARMUP) t[k] += System.nanoTime() - t0;
             }
         }
-        System.out.println("  tiempo por tarea (secuencial):");
+        System.out.println("  time per task (sequential):");
         for (int k = 0; k < t.length; k++) {
             SimProcess task = s.tasks.get(k);
             String how = !task.parallel ? "SECUENCIAL" : task.groups() != null ? "clusters" : "slicing";
-            System.out.printf("    %-18s %7.2f ms/paso  %s%n", task.getClass().getSimpleName(), t[k] / 1e6 / steps, how);
+            System.out.printf("    %-18s %7.2f ms/step  %s%n", task.getClass().getSimpleName(), t[k] / 1e6 / steps, how);
         }
     }
 
     // same result as the sequential version? (detects races)
     static String same(Scene a, Scene b) {
         double d = SceneCheck.maxDiff(a, b);
-        return d == 0.0 ? "resultado igual" : "DIFIERE " + d;
+        return d == 0.0 ? "same result" : "DIFIERE " + d;
     }
 
     public static void main(String[] args) {
-        compare("choque", () -> demandingScene(60), 300);
-        compare("choque + gravedad Barnes-Hut", () -> gravityScene(40), 100);
+        compare("collision", () -> demandingScene(60), 300);
+        compare("collision + Barnes-Hut gravity", () -> gravityScene(40), 100);
     }
 }

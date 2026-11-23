@@ -124,7 +124,7 @@ public class PhySimCanvas extends CanvasRunner {
                 if (frame == null) return;
                 g.drawImage(frame, 0, 0, null);
                 g.setColor(Color.LIGHT_GRAY);
-                g.drawString(String.format("t = %.1f   objetos = %d   (rueda: zoom)", s.time, s.objects.size()), 10, 20);
+                g.drawString(String.format("t = %.1f   objects = %d   (wheel: zoom)", s.time, s.objects.size()), 10, 20);
             }
         };
         panel.addMouseWheelListener(e -> scale *= (float) Math.pow(1.1, -e.getPreciseWheelRotation()));

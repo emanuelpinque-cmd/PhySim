@@ -114,7 +114,7 @@ public class Vk {
     }
 
     static void check(int res, String what) {
-        if (res != VK_SUCCESS) throw new RuntimeException(what + " fallo: " + res);
+        if (res != VK_SUCCESS) throw new RuntimeException(what + " failed: " + res);
     }
 
     int memoryType(int typeBits, int flags) {
@@ -208,7 +208,7 @@ public class Vk {
             vkDestroyShaderModule(device, module, null);
             return lp.get(0);
         } catch (IOException e) {
-            throw new RuntimeException("no se encontro " + spv + " (compila los shaders con run.sh)", e);
+            throw new RuntimeException("not found: " + spv + " (compile the shaders with run.sh)", e);
         }
     }
 
