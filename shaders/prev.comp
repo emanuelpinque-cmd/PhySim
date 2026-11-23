@@ -1,0 +1,9 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "common.glsl"
+// PrevProcess: saves the previous state
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.n) return;
+    prev[i] = cur[i];
+}

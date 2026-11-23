@@ -1,0 +1,8 @@
+{
+  "code-runner.executorMap": {
+    "java": "/home/emanuelp/Projects/PhySim/run.sh"
+  },
+  "java.project.sourcePaths": ["PhySimCore", "PhySimCanvas", "PhySimAudio", "Examples"],
+  "java.project.referencedLibraries": ["lib/**/*.jar"],
+  "java.project.outputPath": "bin"
+}

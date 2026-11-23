@@ -1,0 +1,19 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "common.glsl"
+// TreeProcess (one level): each node merges its 4 children
+void main() {
+    uint idx = gl_GlobalInvocationID.x;
+    uint d = levelDim(pc.level);
+    if (idx >= d * d) return;
+    uint ix = idx % d, iy = idx / d;
+    uint cd = d * 2u, coff = levelOffset(pc.level - 1u);
+    float M = 0.0, sx = 0.0, sy = 0.0, cnt = 0.0;
+    for (uint b = 0u; b < 2u; b++) {
+        for (uint a = 0u; a < 2u; a++) {
+            vec4 c = tree[coff + (2u * iy + b) * cd + (2u * ix + a)];
+            M += c.x; sx += c.x * c.y; sy += c.x * c.z; cnt += c.w;
+        }
+    }
+    tree[levelOffset(pc.level) + idx] = M > 0.0 ? vec4(M, sx / M, sy / M, cnt) : vec4(0.0);
+}

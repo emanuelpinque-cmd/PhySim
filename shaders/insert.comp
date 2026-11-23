@@ -1,0 +1,13 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "common.glsl"
+// CellProcess: each particle registers in its cell (atomic counter per cell)
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.n) return;
+    ivec2 c = cellOf(prev[i].xy);
+    if (!inGrid(c)) return;
+    uint ci = uint(c.y) * pc.gridDim + uint(c.x);
+    uint s = atomicAdd(cellCount[ci], 1u);
+    if (s < pc.slots) cellSlots[ci * pc.slots + s] = i;
+}

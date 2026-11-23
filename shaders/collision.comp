@@ -1,0 +1,62 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "common.glsl"
+// CollisionProcess: CcColisionForce against the particles of the 3x3 cells
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.n) return;
+    vec4 a = prev[i];
+    float ra = props[i].y;
+    ivec2 c = cellOf(a.xy);
+    vec2 F = vec2(0.0);
+    float power = 0.0;   // heat per time: my half of the damping losses + conduction
+    float contacts = 0.0;
+    float myHeat = heat[i];
+    float myVapor = max(0.0, myHeat - pc.vaporExcess);   // how far above vaporization I am
+    if (inGrid(c)) {
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                ivec2 cc = c + ivec2(dx, dy);
+                if (!inGrid(cc)) continue;
+                uint ci = uint(cc.y) * pc.gridDim + uint(cc.x);
+                uint cnt = min(cellCount[ci], pc.slots);
+                for (uint s = 0u; s < cnt; s++) {
+                    uint j = cellSlots[ci * pc.slots + s];
+                    if (j == i) continue;
+                    vec4 b = prev[j];
+                    vec2 d = a.xy - b.xy;
+                    float r2 = dot(d, d);
+                    if (r2 < 1e-12) continue;
+                    // Thermal pressure: vaporized rock behaves like a gas and pushes its
+                    // neighbors within 2 radii (one grid cell), softly. The work it does
+                    // comes out of the heat: expanding cools, compressing heats
+                    // (energy is conserved, like an adiabatic expansion).
+                    float vapor = 0.5 * (myVapor + max(0.0, heat[j] - pc.vaporExcess));
+                    if (vapor > 0.0 && r2 < pc.cellSize * pc.cellSize) {
+                        float rr = sqrt(r2);
+                        vec2 nn = d / rr;
+                        float push = pc.thermalPressure * vapor * (1.0 - rr / pc.cellSize);
+                        F += push * nn;
+                        power -= 0.5 * push * dot(a.zw - b.zw, nn);
+                    }
+                    float rsum = ra + props[j].y;
+                    if (r2 >= rsum * rsum) continue;
+                    float r = sqrt(r2);
+                    vec2 nrm = d / r;              //normal vector
+                    vec2 tng = vec2(-nrm.y, nrm.x); //tangent vector
+                    vec2 rel = a.zw - b.zw;
+                    float magnitud = pc.k * (rsum - r);
+                    float vn = dot(rel, nrm), vt = dot(rel, tng);
+                    float dampNormal = pc.cN * vn;
+                    float dampTangent = pc.cT * vt;
+                    F += magnitud * nrm - dampNormal * nrm - dampTangent * tng;
+                    power += 0.5 * (pc.cN * vn * vn + pc.cT * vt * vt);
+                    // Fourier conduction with the touching neighbor (heat[] of the last step)
+                    power += pc.conduction * (heat[j] - myHeat);
+                    contacts += 1.0;
+                }
+            }
+        }
+    }
+    cforce[i] = vec4(F, power, contacts);
+}

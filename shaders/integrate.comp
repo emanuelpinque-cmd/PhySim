@@ -1,0 +1,32 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "common.glsl"
+// ForceProcess + HeatProcess + SpeedProcess + PositionProcess: force sum,
+// temperature from energy conservation, speed, position (with the new speed,
+// same as ObjectSim)
+// pull of a rigid dark matter halo (logarithmic potential: flat rotation curve v)
+vec2 haloAcc(vec4 h, vec2 p) {
+    if (h.z <= 0.0) return vec2(0.0);
+    vec2 d = p - h.xy;
+    return -h.z * d / (dot(d, d) + h.w);
+}
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.n) return;
+    vec4 s = prev[i];
+    float m = props[i].x;
+    vec4 c = cforce[i];
+    vec2 sum = gforce[i] + c.xy;
+    vec2 dv = pc.dt * (sum / m + haloAcc(pc.halo0, s.xy) + haloAcc(pc.halo1, s.xy));
+    vec2 v = (s.zw + dv) * (1.0 - pc.drag);
+    vec2 x = s.xy + pc.dt * v;
+    cur[i] = vec4(x, v);
+    // dT = dt * (heat received - Newton cooling) / (m * c); heat[] is T - ambient.
+    // Only the exposed part of a particle cools to space: a particle surrounded by
+    // buriedContacts neighbors is inside the planet and only conducts.
+    float exposed = clamp((pc.buriedContacts - c.w) / 3.0, 0.0, 1.0);
+    float surface = 6.2831853 * props[i].y * exposed;
+    heat[i] += pc.dt * (c.z - pc.coolingCoef * surface * heat[i]) / (m * pc.specificHeat);
+    heat[i] = max(heat[i], 0.0);   // never below the ambient (the expansion can't take more heat than there is)
+}

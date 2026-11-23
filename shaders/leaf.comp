@@ -1,0 +1,30 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "common.glsl"
+// TreeProcess (leaves): mass and center of mass of each quadtree leaf,
+// summing the particles of its cells
+void main() {
+    uint idx = gl_GlobalInvocationID.x;
+    if (idx >= pc.leafDim * pc.leafDim) return;
+    uint lx = idx % pc.leafDim, ly = idx / pc.leafDim;
+    uint per = uint(pc.leafSize / pc.cellSize);
+    float M = 0.0, sx = 0.0, sy = 0.0, cnt = 0.0;
+    for (uint cy = 0u; cy < per; cy++) {
+        for (uint cx = 0u; cx < per; cx++) {
+            uint ci = (ly * per + cy) * pc.gridDim + (lx * per + cx);
+            uint total = cellCount[ci];
+            uint c = min(total, pc.slots);
+            // a full cell keeps only "slots" particles: scale them up so the
+            // node still has the cell's whole mass (its center of mass comes
+            // from the ones that were kept)
+            float scale = c > 0u ? float(total) / float(c) : 0.0;
+            for (uint s = 0u; s < c; s++) {
+                uint j = cellSlots[ci * pc.slots + s];
+                float m = props[j].x * scale;
+                vec2 p = prev[j].xy;
+                M += m; sx += m * p.x; sy += m * p.y; cnt += scale;
+            }
+        }
+    }
+    tree[idx] = M > 0.0 ? vec4(M, sx / M, sy / M, cnt) : vec4(0.0);
+}
