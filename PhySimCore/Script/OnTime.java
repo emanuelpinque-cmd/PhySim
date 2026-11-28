@@ -23,6 +23,6 @@ public class OnTime extends Trigger {
         } else {
             removed = true;
         }
-        fire(s, null);
+        fire(s);
     }
 }

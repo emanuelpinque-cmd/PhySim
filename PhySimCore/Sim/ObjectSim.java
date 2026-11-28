@@ -47,6 +47,66 @@ public abstract class ObjectSim {
     // bodies this one never collides with (e.g. joined by an Axle)
     java.util.HashSet<ObjectSim> noCollide = new java.util.HashSet<>();
 
+    // ---- OBJECT triggers: they belong to this object (e.self in the script) and go
+    // away with it. (STATIC triggers are made from the scene: scene.onCondition(...))
+    // Each one returns the trigger, so you can still set things: .name = "...", .once = true
+
+    // when the condition becomes true
+    public Script.OnCondition onCondition(Script.Condition c, Script.Script script) {
+        Script.OnCondition t = new Script.OnCondition(c, script);
+        own(t);
+        return t;
+    }
+
+    // when this object starts touching "other" (e.other in the script)
+    public Script.OnCollision onCollision(ObjectSim other, Script.Script script) {
+        Script.OnCollision t = new Script.OnCollision(this, other, script);
+        own(t);
+        return t;
+    }
+
+    // when this object starts touching anything with that tag (e.other in the script)
+    public Script.OnCollision onCollision(String tag, Script.Script script) {
+        Script.OnCollision t = new Script.OnCollision(this, tag, script);
+        own(t);
+        return t;
+    }
+
+    // once, "delay" seconds from now (or from when it's added to a scene)
+    public Script.OnTime after(float delay, Script.Script script) {
+        Script.OnTime t = new Script.OnTime(now() + delay, 0, script);
+        own(t);
+        return t;
+    }
+
+    // every "period" seconds from now
+    public Script.OnTime every(float period, Script.Script script) {
+        Script.OnTime t = new Script.OnTime(now() + period, period, script);
+        own(t);
+        return t;
+    }
+
+    // every step
+    public Script.OnStep onStep(Script.Script script) {
+        Script.OnStep t = new Script.OnStep(script);
+        own(t);
+        return t;
+    }
+
+    // triggers made before the object is in a scene: the scene registers them when it's added
+    final ArrayList<Script.Trigger> pendingTriggers = new ArrayList<>();
+
+    // makes the trigger belong to this object and registers it in its scene
+    // (or keeps it until the object is added to one)
+    void own(Script.Trigger t) {
+        t.owner = this;
+        if (actualScene != null) actualScene.addTrigger(t);
+        else pendingTriggers.add(t);
+    }
+
+    // the scene's time, or 0 if it isn't in a scene yet
+    float now() { return actualScene == null ? 0 : actualScene.time; }
+
     // ---- For scripts (triggers) ----
     // free label to recognize objects in a script: "fuel", "fire", "piston"...
     public String tag = "";

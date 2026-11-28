@@ -119,6 +119,12 @@ public class Scene {
         if (o instanceof Circle c && c.radius > actualGrid.size) bigCircles.add(c);
         lastObjectId++;
         version++;
+        // its object triggers made before it was in a scene
+        for (Trigger t : o.pendingTriggers) {
+            if (t instanceof OnTime ot) ot.at += time;      // "after" counts from now
+            addTrigger(t);
+        }
+        o.pendingTriggers.clear();
     }
 
     // Takes an object out of the scene: out of the grid, its axles, its triggers.
@@ -163,7 +169,8 @@ public class Scene {
         return out;
     }
 
-    // ---- Triggers ----
+    // ---- STATIC triggers: they belong to the scene (e.self is null) ----
+    // (OBJECT triggers are made from the object: obj.onCondition(...), obj.onCollision(...))
 
     public <T extends Trigger> T addTrigger(T t) {
         triggers.add(t);
@@ -173,17 +180,10 @@ public class Scene {
     // when the condition becomes true
     public OnCondition onCondition(Condition c, Script script) { return addTrigger(new OnCondition(c, script)); }
 
-    // same, belonging to an object (e.self in the script; it goes away with it)
-    public OnCondition onCondition(ObjectSim self, Condition c, Script script) {
-        OnCondition t = new OnCondition(c, script);
-        t.self = self;
-        return addTrigger(t);
-    }
-
+    // when these two objects start touching (e.a, e.b)
     public OnCollision onCollision(ObjectSim a, ObjectSim b, Script script) { return addTrigger(new OnCollision(a, b, script)); }
 
-    public OnCollision onCollision(ObjectSim a, String tagB, Script script) { return addTrigger(new OnCollision(a, tagB, script)); }
-
+    // when anything with tagA starts touching anything with tagB (e.a, e.b)
     public OnCollision onCollision(String tagA, String tagB, Script script) { return addTrigger(new OnCollision(tagA, tagB, script)); }
 
     // once, when the simulated time reaches t
@@ -194,13 +194,6 @@ public class Scene {
 
     // after "delay" seconds from now (handy inside a script)
     public OnTime after(float delay, Script script) { return onTime(time + delay, script); }
-
-    // same, belonging to an object (e.self; it doesn't fire if the object was removed)
-    public OnTime after(ObjectSim self, float delay, Script script) {
-        OnTime t = new OnTime(time + delay, 0, script);
-        t.self = self;
-        return addTrigger(t);
-    }
 
     public OnStep onStep(Script script) { return addTrigger(new OnStep(script)); }
 

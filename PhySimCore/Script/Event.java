@@ -7,17 +7,21 @@ import Sim.Scene;
 public class Event {
     public final Scene scene;
     public final Trigger trigger;
-    // the object the trigger belongs to (null = it belongs to the scene)
-    public final ObjectSim self;
-    // the other object (OnCollision), otherwise null
-    public final ObjectSim other;
     public final float time;
+    // OBJECT trigger: the object it belongs to. STATIC trigger: null
+    public final ObjectSim self;
+    // OBJECT trigger, collision: the object it touched. Otherwise null
+    public final ObjectSim other;
+    // collision: its two sides, A and B as the trigger was written (any kind)
+    public final ObjectSim a, b;
 
-    public Event(Scene scene, Trigger trigger, ObjectSim self, ObjectSim other) {
+    public Event(Scene scene, Trigger trigger, ObjectSim a, ObjectSim b) {
         this.scene = scene;
         this.trigger = trigger;
-        this.self = self;
-        this.other = other;
         this.time = scene.time;
+        this.self = trigger.owner;
+        this.a = a;
+        this.b = b;
+        this.other = trigger.owner == null ? null : (a == trigger.owner ? b : a);
     }
 }

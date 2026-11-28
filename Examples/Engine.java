@@ -240,8 +240,9 @@ public class Engine {
         }).name = "spark off";
 
         // combustion: fuel touching the flame, or touching fire, explodes
-        s.onCollision(flame, "fuel", e -> explode(e.scene, e.other)).name = "ignition";
-        s.onCollision("fire", "fuel", e -> explode(e.scene, e.other)).name = "flame front";
+        // (an OBJECT trigger of the flame, and a STATIC one between tags)
+        flame.onCollision("fuel", e -> explode(e.scene, e.other)).name = "ignition";
+        s.onCollision("fire", "fuel", e -> explode(e.scene, e.b)).name = "flame front";
 
         // blowdown: when the exhaust valve opens the pressure of the burned gas drops
         // (it expands into the exhaust pipe): it keeps only a part of its speed.
@@ -333,7 +334,7 @@ public class Engine {
             c.setSpeed(fuel.getVX() + explosionSpeed * Math.cos(a), fuel.getVY() + explosionSpeed * Math.sin(a));
             s.addObject(c);
             // the flame front passes: a moment later it's burned gas, hot but inert
-            s.after(c, fireLife, e -> {
+            c.after(fireLife, e -> {
                 e.self.tag = "smoke";
                 ((Circle) e.self).color = Rgb.of(110, 110, 120);
             });
@@ -344,7 +345,7 @@ public class Engine {
     // each particle removes itself when it goes out through the exhaust valve, back
     // up the intake port, or out of the engine (through the gap of the piston)
     void leaveThroughPorts(Scene s, Circle c) {
-        s.onCondition(c, () -> inExhaust(c) || c.getY() > portTop + 0.5
+        c.onCondition(() -> inExhaust(c) || c.getY() > portTop + 0.5
                         || c.getY() < crankRadius || Math.abs(c.getX()) > bore,
                 e -> e.scene.remove(e.self));
     }

@@ -407,18 +407,28 @@ triggers are checked by `TriggerProcess`, the **last physics task of each step, 
 single thread**: nothing else of the step is running, so a script may change the
 scene freely (add or remove objects, change forces, hide something...) without races.
 
-| Trigger | Fires | Made with |
-|---|---|---|
-| `OnCondition` | when a condition on any attribute **becomes** true (`everyStep = true`: every step while it holds) | `s.onCondition(() -> piston.getY() < 3, e -> ...)` |
-| `OnCollision` | when two objects **start** touching; each side an object or a tag | `s.onCollision(a, b, ...)`, `s.onCollision(flame, "fuel", ...)`, `s.onCollision("fire", "fuel", ...)` |
-| `OnTime` | at a time, once or every `period` | `s.onTime(2, ...)`, `s.every(0, 0.5f, ...)`, `s.after(0.1f, ...)` |
-| `OnStep` | every step | `s.onStep(e -> ...)` |
+There are **two kinds**, so it's always clear who a script belongs to:
 
-The script receives an `Event`: `e.scene`, `e.self` (the object the trigger belongs
-to), `e.other` (the other object of a collision), `e.time`, `e.trigger`. A trigger can
-belong to an object (`s.onCondition(obj, cond, script)`, `s.after(obj, delay, script)`):
-it goes away when the object is removed. `once = true` fires a single time. A script
-that throws is turned off and its error printed; the simulation goes on.
+| | **Object trigger** | **Static trigger** |
+|---|---|---|
+| Made from | the object: `ball.onCollision("wall", ...)` | the scene: `scene.onCollision("fire", "fuel", ...)` |
+| Belongs to | that object: it goes away when the object is removed | the scene (nobody) |
+| In the script | `e.self` = the object; `e.other` = what it touched | `e.self` = `null`; a collision's sides in `e.a`, `e.b` |
+| Use it for | the behavior of one object ("this particle burns out", "this box breaks") | rules of the whole world ("fire lights fuel", "every 2 s spawn...") |
+
+An object's triggers can be made before it's in a scene: they start when it's added
+(`after` counts from then).
+
+| Event | Fires | Object trigger | Static trigger |
+|---|---|---|---|
+| `OnCondition` | when a condition on any attribute **becomes** true (`everyStep = true`: every step while it holds) | `o.onCondition(() -> o.getY() < 0, e -> ...)` | `s.onCondition(() -> s.time > 5, e -> ...)` |
+| `OnCollision` | when two objects **start** touching | `o.onCollision(other, ...)`, `o.onCollision("tag", ...)` | `s.onCollision(a, b, ...)`, `s.onCollision("tagA", "tagB", ...)` |
+| `OnTime` | once after a delay, or every `period` | `o.after(0.3f, ...)`, `o.every(1, ...)` | `s.onTime(2, ...)`, `s.after(0.1f, ...)`, `s.every(0, 0.5f, ...)` |
+| `OnStep` | every step | `o.onStep(e -> ...)` | `s.onStep(e -> ...)` |
+
+Every script receives an `Event`: `e.scene`, `e.time`, `e.trigger` and the objects above.
+`once = true` fires a single time; `t.isStatic()` tells the kind. A script that throws
+is turned off and its error printed; the simulation goes on.
 
 What a script can do with an object:
 
@@ -434,8 +444,8 @@ What a script can do with an object:
 | `o.setPosition`, `o.setSpeed`, `o.setState`, `o.setTemperature` | move it, push it, heat it |
 
 ```java
-// fuel that touches the flame is replaced by hot, fast particles
-s.onCollision(flame, "fuel", e -> {
+// OBJECT trigger of the flame: the fuel it touches is replaced by hot, fast particles
+flame.onCollision("fuel", e -> {
     e.scene.remove(e.other);
     for (int k = 0; k < 2; k++) {
         Circle c = new Circle(0.125f, (float) e.other.getX(), (float) e.other.getY());
@@ -443,10 +453,12 @@ s.onCollision(flame, "fuel", e -> {
         c.setTemperature(2600);
         c.setSpeed(40 * Math.cos(Math.PI * k), 40 * Math.sin(Math.PI * k));
         e.scene.addObject(c);
-        e.scene.after(c, 0.3f, e2 -> e2.self.tag = "smoke");                 // burned: inert
-        e.scene.onCondition(c, () -> c.getY() > 30, e2 -> e2.scene.remove(e2.self));
+        c.after(0.3f, e2 -> e2.self.tag = "smoke");                    // object trigger of c
+        c.onCondition(() -> c.getY() > 30, e2 -> e2.scene.remove(e2.self));
     }
 });
+// STATIC trigger: a rule of the world, between tags
+scene.onCollision("fire", "fuel", e -> e.scene.remove(e.b));
 ```
 
 **`./run.sh 8` (`Engine.java`): a 4-stroke engine.** The bodies are only a crank
@@ -463,7 +475,8 @@ about engines; the triggers do the rest:
 - **spark** (two `onCondition`s on the crank angle): just after the top dead center
   the flame becomes visible and collidable; a bit later, invisible and non-collidable
   again. It's a sensor: it lights the fuel without pushing it.
-- **combustion** (`onCollision(flame, "fuel")` and `onCollision("fire", "fuel")`): the
+- **combustion** (`flame.onCollision("fuel")`, an object trigger, and the static
+  `scene.onCollision("fire", "fuel")`): the
   fuel is removed and hot, fast "fire" particles with the same mass appear in its
   place; they light the fuel they touch, so the **flame front spreads** through the
   chamber. Each one has its own `after(0.3 s)` that turns it into inert burned gas.
@@ -962,10 +975,10 @@ PhySim/
 │   │   ├── IOOutputProcess.java  Last task of a step: publishes a Snapshot
 │   │   └── Snapshot.java, BodyState.java
 │   ├── Script/                   Triggers: Java code that runs when something happens
-│   │   ├── Trigger.java          Base: self, script, once, enabled
+│   │   ├── Trigger.java          Base: owner (object trigger) or none (static), script, once
 │   │   ├── OnCondition.java, OnCollision.java, OnTime.java, OnStep.java
 │   │   ├── Script.java, Condition.java   The lambdas: e -> ..., () -> ...
-│   │   ├── Event.java            What a script receives: scene, self, other, time
+│   │   ├── Event.java            What a script receives: scene, time, self/other or a/b
 │   │   └── Contacts.java         Pairs touching this step (for OnCollision)
 │   ├── Runner/
 │   │   ├── MainRunner.java       One thread

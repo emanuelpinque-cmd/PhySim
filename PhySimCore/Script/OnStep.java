@@ -7,5 +7,5 @@ public class OnStep extends Trigger {
     public OnStep(Script script) { this.script = script; }
 
     @Override
-    public void check(Scene s, Contacts contacts) { fire(s, null); }
+    public void check(Scene s, Contacts contacts) { fire(s); }
 }

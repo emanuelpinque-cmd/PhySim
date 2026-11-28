@@ -18,7 +18,7 @@ public class OnCondition extends Trigger {
     @Override
     public void check(Scene s, Contacts contacts) {
         boolean now = condition.test();
-        if (now && (everyStep || !was)) fire(s, null);
+        if (now && (everyStep || !was)) fire(s);
         was = now;
     }
 }

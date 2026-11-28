@@ -7,10 +7,11 @@ import java.util.HashSet;
 
 // Fires when two objects START touching (once per contact, not every step).
 // Each side can be a specific object or a tag (any object with that tag):
-//   new OnCollision(fuel, flame, ...)      these two objects
-//   new OnCollision(flame, "fuel", ...)    the flame with any object tagged "fuel"
-//   new OnCollision("fire", "fuel", ...)   anything "fire" with anything "fuel"
-// In the event, self = the A side and other = the B side.
+//   flame.onCollision("fuel", ...)            OBJECT: the flame with anything "fuel"
+//                                             (e.self = flame, e.other = the fuel)
+//   scene.onCollision("fire", "fuel", ...)    STATIC: anything "fire" with anything "fuel"
+//   scene.onCollision(ball, goal, ...)        STATIC: these two objects
+//                                             (e.a = A side, e.b = B side)
 public class OnCollision extends Trigger {
     public ObjectSim a, b;
     public String tagA, tagB;
@@ -20,14 +21,12 @@ public class OnCollision extends Trigger {
     public OnCollision(ObjectSim a, ObjectSim b, Script script) {
         this.a = a;
         this.b = b;
-        this.self = a;
         this.script = script;
     }
 
     public OnCollision(ObjectSim a, String tagB, Script script) {
         this.a = a;
         this.tagB = tagB;
-        this.self = a;
         this.script = script;
     }
 
