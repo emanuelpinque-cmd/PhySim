@@ -1048,3 +1048,10 @@ PhySim/
   different order and uses softened gravity.
 - Simulation and canvas run on different threads without locking; the canvas may draw a
   frame that mixes two steps (harmless for viewing).
+
+## License
+
+PhySim is released under the [MIT License](LICENSE).
+
+The jars in `lib/` are [LWJGL](https://www.lwjgl.org/) 3.3.6 (BSD 3-Clause), unmodified. Its license
+and those of its components (libffi, liburing, Khronos) are in [`lib/licenses/`](lib/licenses).
